@@ -157,25 +157,19 @@ export default function Calendar() {
     return cells;
   }, [viewYear, viewMonth]);
 
-  // ── Navigate months ───────────────────────────────
   function navigate(dir) {
-    setFlipDir(dir);
-    setFlipping(true);
+    setFlipDir(dir)
+    setFlipping(true)
     setTimeout(() => {
-      setViewMonth((prev) => {
-        let nm = prev + dir;
-        if (nm < 0) {
-          setViewYear((y) => y - 1);
-          return 11;
-        }
-        if (nm > 11) {
-          setViewYear((y) => y + 1);
-          return 0;
-        }
-        return nm;
-      });
-      setFlipping(false);
-    }, 380);
+
+      let newMonth = viewMonth + dir
+      let newYear  = viewYear
+      if (newMonth < 0)  { newMonth = 11; newYear = viewYear - 1 }
+      if (newMonth > 11) { newMonth = 0;  newYear = viewYear + 1 }
+      setViewMonth(newMonth)
+      setViewYear(newYear)
+      setFlipping(false)
+    }, 380)
   }
 
   function goToday() {
@@ -183,10 +177,6 @@ export default function Calendar() {
     setViewMonth(today.getMonth());
     setShowYearPicker(false);
   }
-
-  // ── Year picker: each page = 12 years, centred on viewYear ──
-  // yearPage=0 → years [viewYear-5 … viewYear+6]
-  // yearPage=+1 → shift 12 forward, etc.
   const yearBase = viewYear - 5 + yearPage * 12;
   const yearList = Array.from({ length: 12 }, (_, i) => yearBase + i); // always serial!
 
@@ -199,8 +189,6 @@ export default function Calendar() {
     setYearPage(0);
     setShowYearPicker(false);
   }
-
-  // ── Date status ───────────────────────────────────
   function dateStatus(day) {
     if (!day) return {};
     const d = new Date(viewYear, viewMonth, day);
@@ -221,7 +209,6 @@ export default function Calendar() {
     };
   }
 
-  // ── Day click ─────────────────────────────────────
   function handleDayClick(day) {
     if (!day) return;
     const d = new Date(viewYear, viewMonth, day);
@@ -246,7 +233,7 @@ export default function Calendar() {
   function saveNote() {
     if (!noteText.trim()) return;
 
-    // RANGE SAVE
+  
     if (isRangeEdit && rangeStart && rangeEnd) {
       setNotes((prev) => {
         const updated = { ...prev };
